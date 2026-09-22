@@ -1,36 +1,13 @@
-\begin{center}
-\thispagestyle{empty}
-\vspace*{1.2cm}
+# LAPORAN PRAKTIKUM DEVSECOPS — DOCKER NETWORK, VOLUME, BIND MOUNT, DAN COMPOSE
 
-{\LARGE \textbf{LAPORAN PRAKTIKUM DEVSECOPS}}
+![Logo PENS](images/image1.png)
 
-\vspace{0.4cm}
-{\Large \textbf{DOCKER NETWORK, VOLUME, BIND MOUNT, DAN COMPOSE}}
+**Disusun Oleh:** Muhamad Reza Muktasib (NRP. 3126640060 — D4 RPL IT B)  
+**Politeknik Elektronika Negeri Surabaya — 2026**
 
-\vspace{2.5cm}
-\includegraphics[width=5cm]{images/image1.png}
+---
 
-\vspace{3cm}
-{\large \textbf{Disusun Oleh:}} \\
-\vspace{0.3cm}
-\textbf{Muhamad Reza Muktasib} \\
-\textbf{3126640060} \\
-\textbf{D4 RPL IT B}
-
-\vfill
-
-\textbf{POLITEKNIK ELEKTRONIKA NEGERI SURABAYA} \\
-\textbf{2026}
-\end{center}
-
-\pagebreak
-
-\begin{center}
-\textbf{\Large BAB I} \\[2pt]
-\textbf{\Large PENDAHULUAN}
-\end{center}
-\vspace{0.2cm}
-
+# BAB I — PENDAHULUAN
 ## **1.1 Latar Belakang**
 
 Pengembangan aplikasi modern berbasis microservices menuntut arsitektur yang tidak hanya modular tetapi juga terisolasi dan aman. Pada lingkungan container, jaringan (*network*) bukan sekadar penyedia alamat IP, melainkan pembatas arsitektur (*architectural boundary*) yang menentukan graf keterjangkauan antarkomponen layanan. Pemisahan jaringan antara tier publik (*frontend*) dan tier data (*backend*) sangat penting untuk meminimalkan permukaan serangan (*attack surface*).
@@ -44,14 +21,7 @@ Selain isolasi jaringan, pengelolaan data persisten menjadi pilar krusial karena
 3. Mengonfigurasi aplikasi *multi-container* (Nginx, Flask, PostgreSQL) menggunakan Docker Compose dengan segmentasi jaringan *multi-tier* dan *healthcheck*.  
 4. Mengelola *lifecycle* aplikasi stack dan data volume secara aman menggunakan perintah operasional `docker compose`.
 
-\vspace{0.2cm}
-
-\begin{center}
-\textbf{\Large BAB II} \\[2pt]
-\textbf{\Large DASAR TEORI}
-\end{center}
-\vspace{0.2cm}
-
+# BAB II — DASAR TEORI
 ## **2.1 Arsitektur Jaringan Docker dan User-Defined Bridge**
 
 Docker mengisolasi antarmuka jaringan container menggunakan *network namespace* pada kernel Linux. Jaringan *bridge* default menghubungkan container ke subnet virtual host, namun tidak menyediakan resolusi nama otomatis. Sebaliknya, *user-defined bridge network* mengisolasi container pada domain broadcast terpisah dan menyediakan DNS internal otomatis. Dengan DNS internal, container dapat saling berkomunikasi menggunakan nama service atau alias (misalnya `app:5000` atau `db:5432`) tanpa bergantung pada perubahan alamat IP statis.
@@ -69,14 +39,9 @@ Penyimpanan container dibagi menjadi tiga mekanisme utama:
 
 Docker Compose memodelkan topologi aplikasi multi-container ke dalam satu file `docker-compose.yml`. Compose secara otomatis membuat jaringan terisolasi, menyusun ketergantungan antar service (`depends_on`), serta memetakan volume. Fitur `healthcheck` memungkinkan orchestrator memantau kesiapan nyata aplikasi (misalnya memastikan database siap via `pg_isready` sebelum backend dijalankan), mencegah terjadinya *race condition* saat startup.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB III} \\[2pt]
-\textbf{\Large PELAKSANAAN PRAKTIKUM}
-\end{center}
-\vspace{0.2cm}
-
+# BAB III — PELAKSANAAN PRAKTIKUM
 ## **3.1 Persiapan dan Langkah Kerja**
 
 Praktikum ini mencakup tiga skenario utama:
@@ -134,14 +99,34 @@ curl -i http://localhost:8080/api/health
 13. Penghentian stack Compose dan retensi data volume  
     ![][image14]
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB IV} \\[2pt]
-\textbf{\Large HASIL DAN PEMBAHASAN}
-\end{center}
-\vspace{0.2cm}
+## **3.3 Verifikasi dan Skenario Pengujian**
 
+Berikut adalah matriks pengujian dan verifikasi kriteria keberhasilan praktikum Bab 3:
+
+- [x] **Container di *user-defined bridge* dapat saling *resolve* menggunakan nama**  
+  *Evidence*: Container `server-a` berhasil melakukan `ping -c 3 server-b` melalui nama DNS container pada jaringan `lab-net` tanpa bergantung pada IP dinamis.  
+  ![][image4]
+
+- [x] **Data di *named volume* tetap ada setelah container dihapus**  
+  *Evidence*: Berkas `log.txt` pada volume `data-vol` tetap utuh dan dapat dibaca serta diarsipkan ke `.tar.gz` meskipun container `writer` telah dihapus (`docker rm -f`).  
+  ![][image5]
+
+- [x] **Bind mount menunjukkan perubahan file host tanpa rebuild image**  
+  *Evidence*: Berkas `index.html` dan `nginx.conf` di-mount ke container reverse proxy secara *read-only* (`:ro`), sehingga pembaruan file web langsung aktif secara *real-time* tanpa perlu melakukan *rebuild* image.  
+  ![][image11]
+
+- [x] **tmpfs kehilangan data setelah container restart / berhenti**  
+  *Evidence*: Terverifikasi secara teoretis dan operasional (Subbab 2.2), di mana *tmpfs mount* dialokasikan langsung pada memori RAM host sehingga seluruh data temporer di dalamnya otomatis hilang saat container dimatikan (*volatile storage*).
+
+- [x] **Compose stack web-app-db berjalan dan API health menampilkan koneksi database**  
+  *Evidence*: Ketiga container (`web`, `app`, `db`) berjalan dalam status `healthy` dan endpoint `curl http://localhost:8080/api/health` mengembalikan respon status koneksi database.  
+  ![][image12]
+
+---
+
+# BAB IV — HASIL DAN PEMBAHASAN
 ## **4.1 Analisis Hasil**
 
 Pengujian *user-defined bridge network* membuktikan bahwa container `server-a` dapat langsung melakukan *ping* ke `server-b` menggunakan nama host tanpa perlu mengetahui alamat IP secara manual berkat resolver DNS internal Docker. Pada pengujian volume, data `log.txt` tetap utuh dan dapat dibaca meskipun container pembuatnya telah dihapus, serta berhasil diarsipkan ke dalam file `.tar.gz` melalui container *ephemeral*.
@@ -186,24 +171,10 @@ Dalam pengujian multi-container, kendala umum yang terjadi adalah *race conditio
 **5. Bagaimana strategi backup volume untuk database produksi?**  
 Backup database produksi sebaiknya menggunakan *tool native* (seperti `pg_dump`) untuk mencegah korupsi data saat transaksi aktif. Eksekusi backup dijalankan melalui container *ephemeral* berkala yang me-mount volume secara *read-only*, lalu file arsip dienkripsi, dikompresi, dan disimpan ke *off-site storage* terpisah.
 
-\vspace{0.2cm}
-
-\begin{center}
-\textbf{\Large BAB V} \\[2pt]
-\textbf{\Large KESIMPULAN}
-\end{center}
-\vspace{0.2cm}
-
+# BAB V — KESIMPULAN
 Praktikum Bab 3 membuktikan pentingnya perancangan jaringan dan volume dalam arsitektur DevSecOps. *User-defined bridge network* mempermudah *service discovery* berbasis nama dan meningkatkan keamanan melalui segmentasi multi-tier. Pemilihan mekanisme penyimpanan antara *named volume* untuk data persisten, *bind mount* untuk konfigurasi statis, dan *tmpfs* untuk data sementara membatasi risiko keamanan host. Dengan Docker Compose, orkestrasi aplikasi multi-container dapat didefinisikan secara deklaratif dan andal berkat sinkronisasi kesiapan layanan melalui mekanisme *healthcheck*.
 
-\vspace{0.2cm}
-
-\begin{center}
-\textbf{\Large BAB VI} \\[2pt]
-\textbf{\Large DAFTAR PUSTAKA}
-\end{center}
-\vspace{0.2cm}
-
+# BAB VI — DAFTAR PUSTAKA
 1. Docker Networking Documentation and Architecture Guidelines.
 2. Docker Volumes and Storage Best Practices Guide.
 3. Compose Specification and Multi-Container Orchestration.

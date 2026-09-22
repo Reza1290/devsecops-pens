@@ -1,36 +1,13 @@
-\begin{center}
-\thispagestyle{empty}
-\vspace*{1.2cm}
+# LAPORAN PRAKTIKUM DEVSECOPS — KONSEP CONTAINER DAN INSTALASI DOCKER
 
-{\LARGE \textbf{LAPORAN PRAKTIKUM DEVSECOPS}}
+![Logo PENS](images/image1.png)
 
-\vspace{0.4cm}
-{\Large \textbf{KONSEP CONTAINER DAN INSTALASI DOCKER}}
+**Disusun Oleh:** Muhamad Reza Muktasib (NRP. 3126640060 — D4 RPL IT B)  
+**Politeknik Elektronika Negeri Surabaya — 2026**
 
-\vspace{2.5cm}
-\includegraphics[width=5cm]{images/image1.png}
+---
 
-\vspace{3cm}
-{\large \textbf{Disusun Oleh:}} \\
-\vspace{0.3cm}
-\textbf{Muhamad Reza Muktasib} \\
-\textbf{3126640060} \\
-\textbf{D4 RPL IT B}
-
-\vfill
-
-\textbf{POLITEKNIK ELEKTRONIKA NEGERI SURABAYA} \\
-\textbf{2026}
-\end{center}
-
-\pagebreak
-
-\begin{center}
-\textbf{\Large BAB I} \\[2pt]
-\textbf{\Large PENDAHULUAN}
-\end{center}
-\vspace{0.3cm}
-
+# BAB I — PENDAHULUAN
 ## **1.1 Latar Belakang**
 
 Containerization adalah teknologi untuk mengemas aplikasi dan seluruh dependensinya agar dapat berjalan secara konsisten di berbagai lingkungan. Berbeda dengan Virtual Machine yang membutuhkan sistem operasi dan kernel sendiri sehingga memakan banyak resource, container memanfaatkan fitur kernel Linux seperti namespace dan cgroup untuk mengisolasi proses dan membatasi penggunaan resource. Dalam DevSecOps, penggunaan Docker mempermudah pembuatan pipeline CI/CD yang konsisten, cepat, dan mudah direplikasi, sekaligus menuntut pemahaman terkait batasan keamanan container agar aplikasi yang dijalankan tetap aman.
@@ -42,14 +19,7 @@ Containerization adalah teknologi untuk mengemas aplikasi dan seluruh dependensi
 3. Menginstal Docker Engine pada Ubuntu dan mengonfigurasi hak akses user non-root.  
 4. Menjalankan container dasar, memeriksa log, dan membuat custom image menggunakan Dockerfile.
 
-\vspace{0.5cm}
-
-\begin{center}
-\textbf{\Large BAB II} \\[2pt]
-\textbf{\Large DASAR TEORI}
-\end{center}
-\vspace{0.3cm}
-
+# BAB II — DASAR TEORI
 ## **2.1 Container dan Isolasi Kernel**
 
 Container pada dasarnya adalah proses biasa di Linux yang diisolasi menggunakan fitur kernel, yaitu namespace dan control groups (cgroup). Namespace berfungsi membatasi apa yang bisa dilihat oleh proses di dalam container (seperti proses lain, mount point, jaringan, dan user), sedangkan cgroup bertugas membatasi dan mencatat penggunaan sumber daya fisik seperti CPU, memori, dan I/O disk agar satu container tidak mengganggu container lain atau host utama.
@@ -58,14 +28,9 @@ Container pada dasarnya adalah proses biasa di Linux yang diisolasi menggunakan 
 
 Docker menggunakan arsitektur client-server. Docker CLI menerima perintah dari pengguna dan mengirimkannya ke Docker daemon (dockerd) untuk dikelola. Docker image bersifat read-only dan tersusun atas beberapa layer yang terbentuk dari setiap baris instruksi pada Dockerfile. Saat container dijalankan, Docker menambahkan satu layer tipis yang bisa ditulis (writable layer) dengan mekanisme Copy-on-Write (CoW), sehingga image dasar dapat digunakan bersama oleh banyak container secara efisien.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB III} \\[2pt]
-\textbf{\Large PELAKSANAAN PRAKTIKUM}
-\end{center}
-\vspace{0.3cm}
-
+# BAB III — PELAKSANAAN PRAKTIKUM
 ## **3.1 Persiapan Baseline Laboratorium**
 
 Praktikum ini bertujuan untuk menyiapkan lingkungan kerja, melakukan instalasi Docker Engine pada host Ubuntu/Linux, serta memastikan service Docker berjalan dengan baik.
@@ -141,14 +106,34 @@ docker run -d --name pens-app -p 9090:80 pens-web:1.0 && curl http://localhost:9
 17. Menjalankan pens-app dan uji curl http://localhost:9090  
     ![][image18]
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB IV} \\[2pt]
-\textbf{\Large HASIL DAN PEMBAHASAN}
-\end{center}
-\vspace{0.3cm}
+## **3.3 Verifikasi dan Skenario Pengujian**
 
+Berikut adalah matriks pengujian dan verifikasi kriteria keberhasilan praktikum Bab 2:
+
+- [x] **Docker Engine aktif dan `docker version` menampilkan Client serta Server**  
+  *Evidence*: Docker Client v29.1.3 dan Docker Server Engine v29.1.3 aktif dan berkomunikasi melalui socket `/var/run/docker.sock`.  
+  ![][image7]
+
+- [x] **User non-root dapat menjalankan `docker ps` tanpa `sudo`**  
+  *Evidence*: User `ubuntu` telah dimasukkan ke dalam group `docker` (`sudo usermod -aG docker $USER`) sehingga dapat mengeksekusi `docker ps` tanpa hak akses `sudo`.  
+  ![][image6]
+
+- [x] **Container Nginx dapat diakses dari browser melalui port host**  
+  *Evidence*: Container `web-public` berjalan dengan pemetaan port `-p 8080:80` dan pengujian `curl -i http://localhost:8080` mengembalikan kode status `HTTP/1.1 200 OK` (halaman *Welcome to nginx!*).  
+  ![][image12]
+
+- [x] **Image `pens-web:1.0` berhasil dibangun dan dijalankan**  
+  *Evidence*: `Dockerfile` berhasil dibuild menjadi image `pens-web:1.0` dan dijalankan pada port 9090 dengan respon konten HTML `<h1>Docker Lab PENS</h1>`.  
+  ![][image18]
+
+- [x] **Mahasiswa dapat menjelaskan perbedaan `EXPOSE` dan `-p` (Publish)**  
+  *Evidence*: Terverifikasi pada pembahasan teori dan analisis praktikum, di mana instruksi `EXPOSE` pada Dockerfile hanya berfungsi sebagai dokumentasi metadata deklaratif port internal container, sedangkan flag `-p` (`--publish`) pada CLI secara aktif membuat aturan forwarding/NAT iptables pada host Linux untuk memetakan port host ke port container.
+
+---
+
+# BAB IV — HASIL DAN PEMBAHASAN
 ## **4.1 Analisis Hasil**
 
 Hasil pemeriksaan versi melalui `docker version` membuktikan bahwa komponen client dan server Docker sudah terpasang dan dapat diakses oleh user non-root. Eksekusi `hello-world` menunjukkan alur runtime Docker yang berhasil menarik image dari registry, membuat container, lalu berhenti saat tugasnya selesai. Pengunduhan dan eksekusi image Nginx (`web-public`) serta Ubuntu (`ubuntu-test`) membuktikan fungsi penarikan image resmi (*official library*) dari Docker Hub berjalan dengan andal. Container Nginx dan custom web (`pens-app`) tetap berjalan di background karena proses web server aktif mendengarkan port yang dipetakan (port 8080 dan 9090), dan berhasil diakses menggunakan `curl` yang mengembalikan respon HTML `200 OK`. Penggunaan base image `nginx:1.26-alpine` juga menunjukkan efisiensi layer karena ukurannya jauh lebih kecil dibanding image Linux standar.
@@ -196,24 +181,12 @@ Image `nginx:1.26-alpine` berisi layer dasar OS Alpine Linux dan instalasi Nginx
 **5. Kapan sebaiknya memilih VM daripada container?**  
 VM lebih tepat dipilih jika membutuhkan kernel atau sistem operasi yang berbeda dari host (misalnya menjalankan Windows di atas host Linux), memerlukan isolasi keamanan tingkat hardware yang sangat ketat (*multi-tenancy*), atau menjalankan aplikasi monolitik *legacy*. Container lebih tepat untuk aplikasi modern, *microservices*, dan pipeline CI/CD yang membutuhkan waktu mulai cepat dan konsumsi resource yang efisien.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB V} \\[2pt]
-\textbf{\Large KESIMPULAN}
-\end{center}
-\vspace{0.3cm}
-
+# BAB V — KESIMPULAN
 Containerization mempermudah pengelolaan dan distribusi aplikasi dengan memanfaatkan fitur kernel Linux (namespace dan cgroup) sehingga lebih ringan dan cepat dibandingkan Virtual Machine. Docker menyediakan arsitektur yang modular dan efisien berbasis image layer, di mana base image dapat digunakan bersama tanpa menduplikasi storage. Dalam praktik DevSecOps, keamanan container harus diperhatikan sejak awal, mulai dari pemilihan base image yang minimal, pembatasan hak akses user, pengelolaan port jaringan yang aman, hingga memastikan konfigurasi build dapat direplikasi dengan konsisten.
 
-\vspace{0.3cm}
-
-\begin{center}
-\textbf{\Large BAB VI} \\[2pt]
-\textbf{\Large DAFTAR PUSTAKA}
-\end{center}
-\vspace{0.3cm}
-
+# BAB VI — DAFTAR PUSTAKA
 1. NIST SP 800-190 Application Container Security Guide.
 2. Open Container Initiative (OCI) Specifications.
 3. Docker Engine Documentation and Best Practices.
