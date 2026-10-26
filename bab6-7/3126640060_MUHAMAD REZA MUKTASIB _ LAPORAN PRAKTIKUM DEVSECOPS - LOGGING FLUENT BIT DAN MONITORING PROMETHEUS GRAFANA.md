@@ -1,37 +1,13 @@
-\begin{center}
-\thispagestyle{empty}
-\vspace*{1.2cm}
+# LAPORAN PRAKTIKUM DEVSECOPS — OBSERVABILITY STACK DI DOCKER: CENTRALIZED LOGGING FLUENT BIT, POSTGRESQL, DAN RESOURCE MONITORING PROMETHEUS GRAFANA — (PRAKTIKUM BAB 6 DAN BAB 7)
 
-{\LARGE \textbf{LAPORAN PRAKTIKUM DEVSECOPS}}
+![Logo PENS](images/image1.png)
 
-\vspace{0.4cm}
-{\Large \textbf{OBSERVABILITY STACK DI DOCKER: CENTRALIZED LOGGING FLUENT BIT, POSTGRESQL, DAN RESOURCE MONITORING PROMETHEUS GRAFANA}} \\[6pt]
-{\large \textbf{(PRAKTIKUM BAB 6 DAN BAB 7)}}
+**Disusun Oleh:** Muhamad Reza Muktasib (NRP. 3126640060 — D4 RPL IT B)  
+**Politeknik Elektronika Negeri Surabaya — 2026**
 
-\vspace{2.2cm}
-\includegraphics[width=5cm]{images/image1.png}
+---
 
-\vspace{2.5cm}
-{\large \textbf{Disusun Oleh:}} \\
-\vspace{0.3cm}
-\textbf{Muhamad Reza Muktasib} \\
-\textbf{3126640060} \\
-\textbf{D4 RPL IT B}
-
-\vfill
-
-\textbf{POLITEKNIK ELEKTRONIKA NEGERI SURABAYA} \\
-\textbf{2026}
-\end{center}
-
-\pagebreak
-
-\begin{center}
-\textbf{\Large BAB I} \\[2pt]
-\textbf{\Large PENDAHULUAN}
-\end{center}
-\vspace{0.2cm}
-
+# BAB I — PENDAHULUAN
 ## **1.1 Latar Belakang**
 
 Pada arsitektur modern berbasis kontainer, beban kerja (*workload*) berjalan secara dinamis, terdistribusi, dan bersifat fana (*ephemeral*). Kontainer aplikasi dapat dibuat, diperbarui, dimatikan, atau dipindahkan antar-*node* secara cepat. Karakteristik ini menimbulkan tantangan besar terhadap visibilitas sistem: apabila log aplikasi dan metrik penggunaan sumber daya hanya tersimpan secara lokal di dalam *writable layer* kontainer, maka saat kontainer tersebut mengalami *crash* atau dihentikan, seluruh riwayat kejadian dan bukti operasional akan musnah. Kondisi ini membuat proses pelacakan insiden (*incident response*), penelusuran akar masalah (*root cause analysis*), pemenuhan audit kepatuhan, serta pemantauan kapasitas (*capacity planning*) menjadi sangat sulit dilakukan.
@@ -58,12 +34,9 @@ Melanjutkan fondasi logging tersebut, Bab 7 mengintegrasikan infrastruktur *Reso
 
 8. Mampu mengintegrasikan *datasource* metrik Prometheus dan *datasource* log PostgreSQL ke dalam *dashboard* Grafana secara aman.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB II} \\[2pt]
-\textbf{\Large DASAR TEORI}
-\end{center}
+# BAB II — DASAR TEORI
 
 ## **2.1 Arsitektur Centralized Logging: Docker Log Driver, Fluent Bit, dan PostgreSQL JSONB**
 
@@ -100,7 +73,7 @@ Monitoring menyediakan pengukuran kuantitatif terhadap performa dan kesehatan in
 | **Grafana** | `3000` | Memvisualisasikan data deret waktu dari berbagai *datasource* dalam dashboard |
 
 Setiap titik data deret waktu dalam Prometheus direpresentasikan oleh format:
-$$\text{metric\_name}\{\text{label\_name}=\text{"label\_value"}\}\quad\text{value}\quad[\text{timestamp}]$$
+$$\text{metric_name}\{\text{label_name}=\text{"label_value"}\}\quad\text{value}\quad[\text{timestamp}]$$
 
 Terdapat empat tipe metrik dasar dalam Prometheus.
 
@@ -114,7 +87,7 @@ Terdapat empat tipe metrik dasar dalam Prometheus.
 
 Prometheus menyediakan bahasa kueri **PromQL** (*Prometheus Query Language*) yang memungkinkan kalkulasi agregasi temporal, pengelompokan label (`by (instance)`), serta evaluasi ambang batas secara real-time.
 
-\pagebreak
+---
 
 ## **2.3 Komparasi Arsitektural: Prometheus vs Fluent Bit dalam Ekosistem Observability**
 
@@ -137,16 +110,13 @@ Prometheus dirancang secara spesifik sebagai **Metrics Engine** (pengumpul, peny
 
 Berdasarkan komparasi di atas, Prometheus dan Fluent Bit bukanlah dua teknologi yang saling menggantikan (*mutually exclusive*), melainkan dua pilar yang saling melengkapi (*complementary*). Dalam alur penanganan insiden (*Incident Response Lifecycle*), alarm dari Prometheus memicu respon tim operasi, sedangkan log yang dikumpulkan Fluent Bit memberikan rincian untuk menemukan dan memperbaiki kerusakan kode atau konfigurasi secara presisi.
 
-\pagebreak
+---
 
 ## **2.4 Peta Konsep: Centralized Logging Fluent Bit dan PostgreSQL**
 
 Alur kerja pengumpulan log dari kontainer hingga penyimpanan persisten dan analisis diilustrasikan pada diagram *Mind Map* berikut.
 
-\begin{center}
-\includegraphics[width=0.98\linewidth]{images/peta_konsep_logging.png}
-\end{center}
-
+![](images/peta_konsep_logging.png)
 Berdasarkan pemetaan konsep di atas, arsitektur *Centralized Logging* terbagi menjadi empat pilar berikut.
 
 1. **Forward Ingest dan Routing** mengumpulkan aliran `stdout` dan `stderr` kontainer menggunakan driver `fluentd` pada port host `24224`, melampirkan label tag dinamis `docker.{{.Name}}`, serta memisahkan aliran log standar dari galat.
@@ -157,16 +127,13 @@ Berdasarkan pemetaan konsep di atas, arsitektur *Centralized Logging* terbagi me
 
 4. **Query dan Observability** menyediakan *view* `logs.recent_logs` untuk audit cepat baris log terbaru, pemantauan metrik internal Fluent Bit melalui API HTTP di port `2020`, serta penerapan kebijakan retensi data berbasis usia rekaman.
 
-\pagebreak
+---
 
 ## **2.5 Peta Konsep: Resource Monitoring Prometheus dan Grafana**
 
 Arsitektur pemantauan performa sumber daya berbasis metrik dipetakan pada diagram *Mind Map* berikut.
 
-\begin{center}
-\includegraphics[width=0.98\linewidth]{images/peta_konsep_monitoring.png}
-\end{center}
-
+![](images/peta_konsep_monitoring.png)
 Berdasarkan pemetaan konsep di atas, arsitektur *Resource Monitoring* mencakup empat komponen utama berikut.
 
 1. **Scraper dan TSDB Engine** mengatur Prometheus untuk menarik data metrik dari target setiap 15 detik dengan batas *timeout* 10 detik, menyimpannya ke dalam media penyimpanan *time-series* lokal dengan retensi 7 hari, dan mengevaluasi ekspresi PromQL secara teragregasi.
@@ -177,16 +144,13 @@ Berdasarkan pemetaan konsep di atas, arsitektur *Resource Monitoring* mencakup e
 
 4. **Visualisasi dan Integrasi** mendistribusikan *dashboard* Grafana terprovisi otomatis (*JSON-as-Code*) untuk menyajikan 5 panel metrik utama, serta membuka saluran komunikasi privat ke basis data PostgreSQL Bab 6 menggunakan akun *read-only* untuk analisis korelasi silang (*cross-telemetry analysis*).
 
-\pagebreak
+---
 
 ## **2.6 Peta Konsep: Sinergi Telemetri Prometheus vs Fluent Bit**
 
 Hubungan sinergis antara pemantauan metrik dan pengumpulan log dalam arsitektur DevSecOps dipetakan pada diagram *Mind Map* berikut.
 
-\begin{center}
-\includegraphics[width=0.98\linewidth]{images/peta_konsep_prometheus_vs_fluentbit.png}
-\end{center}
-
+![](images/peta_konsep_prometheus_vs_fluentbit.png)
 Berdasarkan pemetaan komparatif di atas, keselarasan operasional antara Prometheus dan Fluent Bit diwujudkan melalui tiga aspek berikut.
 
 1. **Prometheus sebagai Sensor Gejala (Metrics)** berfokus pada efisiensi pemrosesan deret waktu numerik berdimensi terkontrol. Prometheus mendeteksi secara dini kapan terjadi lonjakan beban, kepenuhan media penyimpanan, atau kegagalan target layanan melalui visualisasi tren dan pemicu alarm otomatis.
@@ -195,12 +159,9 @@ Berdasarkan pemetaan komparatif di atas, keselarasan operasional antara Promethe
 
 3. **Konvergensi pada Grafana** menyatukan kedua sumber data ke dalam satu panel terpadu. Teknisi sistem dapat melihat grafik lonjakan utilisasi CPU dari Prometheus pada detik tertentu, lalu pada jendela waktu yang persis sama, menelusuri baris log PostgreSQL yang dikirim oleh Fluent Bit untuk menemukan baris kode yang memicu malafungsi tersebut.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB III} \\[2pt]
-\textbf{\Large METODOLOGI DAN LANGKAH KERJA}
-\end{center}
+# BAB III — METODOLOGI DAN LANGKAH KERJA
 
 ## **3.1 Arsitektur Laboratorium Terpadu dan Struktur Direktori**
 
@@ -245,7 +206,7 @@ docker-lab/
         └── connect-bab6.sh               # Skrip bridging network & role read-only DB Bab 6
 ```
 
-\pagebreak
+---
 
 ## **3.2 File Konfigurasi dan Otomatisasi Pipeline**
 
@@ -293,21 +254,15 @@ Langkah kerja laboratorium dilaksanakan dalam urutan terstandar berikut.
 
 10. Menjalankan skrip `connect-bab6.sh` untuk mengintegrasikan data log Bab 6 ke Grafana, lalu memverifikasi seluruh tampilan metrik dan log pada antarmuka *dashboard*.
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB IV} \\[2pt]
-\textbf{\Large HASIL DAN PEMBAHASAN}
-\end{center}
+# BAB IV — HASIL DAN PEMBAHASAN
 
 ## **4.1 Validasi Konfigurasi dan Deployment Pipeline Logging Bab 6**
 
 Pembangunan ruang kerja Bab 6 diawali dengan pembentukan pohon direktori terisolasi `init/`, `fluent-bit/`, `queries/`, dan `scripts/` guna menampung seluruh artefak konfigurasi logging.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image2.png}
-\end{center}
-
+![](images/image2.png)
 **Penjelasan Perintah dan Direktori (Image 2)**
 
 1. **Perintah `mkdir -p ~/docker-lab/bab-6/{init,fluent-bit,queries,scripts}`** membuat hierarki subdirektori kerja Bab 6 dalam satu langkah tanpa memicu galat bila direktori sudah ada (`-p`).
@@ -320,10 +275,7 @@ Pembangunan ruang kerja Bab 6 diawali dengan pembentukan pohon direktori terisol
 
 Setelah direktori siap, konfigurasi variabel lingkungan disiapkan melalui `.env.example` dan diaktifkan ke `.env` dengan izin berkas ketat `chmod 600`, didukung berkas `.gitignore` untuk mencegah kebocoran data kredensial ke repositori Git.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image3.png}
-\end{center}
-
+![](images/image3.png)
 **Penjelasan Baris Konfigurasi dan Hak Akses (Image 3)**
 
 1. **Baris `chmod 600 .env`** mengubah hak akses berkas menjadi *read-write* hanya untuk pengguna pemilik (*owner*), menutup akses baca bagi pengguna lain (*group* dan *others*) di sistem operasi host.
@@ -332,10 +284,7 @@ Setelah direktori siap, konfigurasi variabel lingkungan disiapkan melalui `.env.
 
 Seluruh layanan dirangkum ke dalam berkas `compose.yaml` yang mendefinisikan basis data PostgreSQL, Fluent Bit, dan tiga layanan generator log sintetis.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image4.png}
-\end{center}
-
+![](images/image4.png)
 **Penjelasan Konfigurasi Orkestrasi (Image 4)**
 
 1. **Arahan `pg-data:/var/lib/postgresql/data`** memetakan direktori data internal PostgreSQL ke *named volume* persisten agar data log tidak musnah saat kontainer dimatikan.
@@ -346,16 +295,13 @@ Seluruh layanan dirangkum ke dalam berkas `compose.yaml` yang mendefinisikan bas
 
 4. **Blok `security_opt: ["no-new-privileges:true"]`** mencegah proses di dalam kontainer meningkatkan hak akses (*privilege escalation*) melebihi hak awalnya.
 
-\pagebreak
+---
 
 ## **4.2 Inisialisasi Database Logging dan Konfigurasi Engine Fluent Bit**
 
 Pengelolaan struktur tabel basis data diatur oleh skrip `init/01-init-logging.sh` yang dijalankan otomatis oleh citra resmi PostgreSQL.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image5.png}
-\end{center}
-
+![](images/image5.png)
 **Penjelasan Perintah DDL dan Hak Akses Basis Data (Image 5)**
 
 1. **Perintah `CREATE ROLE fluentbit_user LOGIN PASSWORD '...'`** membentuk akun pengguna khusus aplikasi (*least privilege principle*) terpisah dari akun *superuser* `labadmin`.
@@ -370,10 +316,7 @@ Pengelolaan struktur tabel basis data diatur oleh skrip `init/01-init-logging.sh
 
 Konfigurasi aliran log pada Fluent Bit didefinisikan di dalam berkas `fluent-bit/fluent-bit.conf`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image6.png}
-\end{center}
-
+![](images/image6.png)
 **Penjelasan Parameter Engine Fluent Bit (Image 6)**
 
 1. **Parameter `Flush 1`** menginstruksikan Fluent Bit untuk mengosongkan dan menyalurkan rekaman log dari buffer ke tujuan akhir setiap 1 detik.
@@ -384,16 +327,13 @@ Konfigurasi aliran log pada Fluent Bit didefinisikan di dalam berkas `fluent-bit
 
 4. **Parameter `storage.total_limit_size 256M` pada `[OUTPUT]`** membatasi ukuran maksimal akumulasi buffer di disk hingga 256MB agar tidak menghabiskan kapasitas partisi host saat backend PostgreSQL mengalami gangguan berkepanjangan.
 
-\pagebreak
+---
 
 ## **4.3 Eksekusi Generator Log, Ingest Record, dan Monitoring HTTP Fluent Bit**
 
 Pengujian alur logging dilakukan dengan menyiapkan berkas kueri verifikasi `queries/analysis.sql` dan skrip orkestrasi pengujian `scripts/generate-logs.sh`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image7.png}
-\end{center}
-
+![](images/image7.png)
 **Penjelasan Skrip Otomatisasi (Image 7)**
 
 1. **Pemeriksaan `curl -fsS http://127.0.0.1:2020/api/v1/health`** memastikan engine Fluent Bit telah beroperasi penuh dan siap menerima koneksi sebelum kontainer generator log mulai dinyalakan.
@@ -402,10 +342,7 @@ Pengujian alur logging dilakukan dengan menyiapkan berkas kueri verifikasi `quer
 
 Sebelum pipeline dijalankan secara aktif, hak akses eksekusi disematkan pada seluruh berkas skrip, diikuti validasi sintaks bash, validasi format YAML Compose, serta uji *dry-run* konfigurasi Fluent Bit.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image8.png}
-\end{center}
-
+![](images/image8.png)
 **Penjelasan Langkah Validasi (Image 8)**
 
 1. **Perintah `bash -n <script>`** melakukan pengecekan sintaks skrip shell tanpa mengeksekusinya, mendeteksi kesalahan tata bahasa sedini mungkin.
@@ -416,16 +353,10 @@ Sebelum pipeline dijalankan secara aktif, hak akses eksekusi disematkan pada sel
 
 Pipeline logging kemudian diluncurkan menggunakan skrip `generate-logs.sh`. Pemeriksaan status kontainer melalui `docker compose ps --all` setelah 25 detik membuktikan bahwa ketiga kontainer generator berhasil menyelesaikan tugasnya dengan kode keluar `Exited (0)`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image9.png}
-\end{center}
-
+![](images/image9.png)
 Kesehatan operasional dan volume data yang berhasil diproses diverifikasi melalui endpoint monitoring HTTP bawaan Fluent Bit pada port `2020`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image10.png}
-\end{center}
-
+![](images/image10.png)
 **Penjelasan Metrik Telemetri Internal (Image 10)**
 
 1. **Endpoint `/api/v1/health`** mengembalikan respons `{"status":"ok"}` yang membuktikan seluruh utas pemrosesan dan penyimpanan internal collector bekerja normal.
@@ -434,16 +365,13 @@ Kesehatan operasional dan volume data yang berhasil diproses diverifikasi melalu
 
 3. **Metrik `output.pgsql.0.proc_records: 60` dan `errors: 0`** membuktikan bahwa seluruh 60 rekaman tersebut sukses disuntikkan ke tabel PostgreSQL tanpa kegagalan koneksi maupun *retry*.
 
-\pagebreak
+---
 
 ## **4.4 Analisis Kueri Log PostgreSQL dan Pengujian Ketahanan Buffer**
 
 Verifikasi penyimpanan log dilakukan dengan mengeksekusi berkas `queries/analysis.sql` di dalam kontainer `postgres-db` melalui utilitas CLI `psql`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image11.png}
-\end{center}
-
+![](images/image11.png)
 **Penjelasan Hasil Analisis Kueri SQL (Image 11)**
 
 1. **Kueri Agregasi Total** menampilkan `total_event: 60` beserta rentang waktu presisi kejadian pertama dan terakhir, membuktikan keutuhan data log yang diserap.
@@ -456,10 +384,7 @@ Verifikasi penyimpanan log dilakukan dengan mengeksekusi berkas `queries/analysi
 
 Ketahanan arsitektur logging terhadap kegagalan jaringan atau basis data diuji secara nyata menggunakan skrip `scripts/test-buffering.sh`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image12.png}
-\end{center}
-
+![](images/image12.png)
 **Penjelasan Pengujian Ketahanan Buffer (Image 12)**
 
 1. **Kondisi Awal (`Jumlah awal: 60`)** mencatat jumlah baris yang tersimpan sebelum pengujian dimulai.
@@ -472,22 +397,16 @@ Ketahanan arsitektur logging terhadap kegagalan jaringan atau basis data diuji s
 
 5. **Verifikasi Akhir (`Jumlah sesudah pemulihan: 120`)** menunjukkan peningkatan tepat 60 rekaman baru, membuktikan jaminan *zero log loss* pada skala laboratorium.
 
-\pagebreak
+---
 
 ## **4.5 Validasi Konfigurasi dan Deployment Monitoring Stack Bab 7**
 
 Ruang kerja Bab 7 dibangun dengan memisahkan struktur konfigurasi Prometheus, aturan PromQL (*rules*), pengujian deterministik, serta *provisioning* Grafana ke dalam direktori terstruktur.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image13.png}
-\end{center}
-
+![](images/image13.png)
 Kredensial antarmuka web Grafana diamankan pada berkas `.env`, disertai berkas orkestrasi `compose.yaml` yang menghubungkan seluruh komponen telemetri ke dalam jaringan privat `monitoring-net`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image14.png}
-\end{center}
-
+![](images/image14.png)
 **Penjelasan Konfigurasi Orkestrasi Monitoring (Image 14)**
 
 1. **Argumen `--storage.tsdb.retention.time=7d` pada Prometheus** membatasi masa penyimpanan data deret waktu lokal selama 7 hari guna menjaga efisiensi kapasitas disk.
@@ -500,10 +419,7 @@ Kredensial antarmuka web Grafana diamankan pada berkas `.env`, disertai berkas o
 
 Konfigurasi penarikan metrik dan aturan evaluasi PromQL didefinisikan pada berkas `prometheus.yml` serta subdirektori `rules/`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image15.png}
-\end{center}
-
+![](images/image15.png)
 **Penjelasan Parameter Scrape dan Aturan Alert (Image 15)**
 
 1. **Parameter `scrape_interval: 15s` dan `scrape_timeout: 10s`** memastikan interval penarikan metrik berlangsung teratur setiap 15 detik, dengan batas waktu tunggu 10 detik agar tidak terjadi penumpukan *thread* scraper.
@@ -516,10 +432,7 @@ Konfigurasi penarikan metrik dan aturan evaluasi PromQL didefinisikan pada berka
 
 Integrasi visualisasi otomatis Grafana dikelola melalui berkas *provisioning* `datasources.yml` dan `provider.yml`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image16.png}
-\end{center}
-
+![](images/image16.png)
 **Penjelasan Konfigurasi Provisioning Grafana (Image 16)**
 
 1. **Datasource `prometheus-bab7`** ditetapkan sebagai sumber data default menggunakan URL internal `http://prometheus:9090` dengan metode HTTP POST.
@@ -528,16 +441,13 @@ Integrasi visualisasi otomatis Grafana dikelola melalui berkas *provisioning* `d
 
 3. **Arahan `foldersFromFilesStructure: false` pada provider** memuat berkas *dashboard* JSON langsung ke dalam folder visual **DevSecOps Lab** tanpa memerlukan impor manual melalui antarmuka web.
 
-\pagebreak
+---
 
 ## **4.6 Pengujian Sintaks Promtool, Deployment Stack, dan Kueri PromQL**
 
 Kualitas dan keabsahan logika konfigurasi Prometheus divalidasi sebelum *stack* diluncurkan menggunakan utilitas pengujian bawaan `promtool`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image17.png}
-\end{center}
-
+![](images/image17.png)
 **Penjelasan Pengujian Deterministik Promtool (Image 17)**
 
 1. **Perintah `promtool check config`** memverifikasi sintaks berkas konfigurasi utama `prometheus.yml` beserta 2 berkas rule pendukungnya, menghasilkan status `SUCCESS`.
@@ -546,18 +456,12 @@ Kualitas dan keabsahan logika konfigurasi Prometheus divalidasi sebelum *stack* 
 
 Setelah validasi sukses, seluruh layanan monitoring diluncurkan ke latar belakang (`docker compose up -d`) dan diverifikasi menggunakan skrip `scripts/verify-stack.sh`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image18.png}
-\end{center}
-
+![](images/image18.png)
 Skrip verifikasi membuktikan bahwa endpoint Prometheus dan Grafana telah siap menerima koneksi, ketiga target *scraper* (`prometheus`, `node-exporter`, dan `cadvisor`) berada dalam status `UP`, serta seluruh kueri PromQL dasar mengembalikan status keberhasilan `success`.
 
 Verifikasi data metrik secara langsung dilakukan melalui antarmuka API kueri Prometheus di port `9090`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image19.png}
-\end{center}
-
+![](images/image19.png)
 **Penjelasan Analisis Kueri PromQL (Image 19)**
 
 1. **Kueri `up`** menghasilkan nilai vektor `1` untuk ketiga target scrape, menandakan tidak ada target yang terputus.
@@ -568,16 +472,13 @@ Verifikasi data metrik secara langsung dilakukan melalui antarmuka API kueri Pro
 
 4. **Kueri `topk(3, container:cpu_usage_cores:rate1m)`** menampilkan 3 kontainer dengan konsumsi CPU tertinggi secara berurutan: `cadvisor` (0.048 core), `prometheus` (0.035 core), dan `grafana` (0.012 core).
 
-\pagebreak
+---
 
 ## **4.7 Pengujian Beban Container, Evaluasi Alerting, dan Negative Testing**
 
 Pengujian ketangguhan sistem monitoring dilakukan dengan menyimulasikan lonjakan beban kerja prosesor menggunakan kontainer `load-generator`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image20.png}
-\end{center}
-
+![](images/image20.png)
 **Penjelasan Uji Beban dan Pemicuan Alert (Image 20)**
 
 1. **Perintah `docker compose --profile load up -d load-generator`** mengaktifkan kontainer dengan limit CPU 0.50 core yang menjalankan *infinite loop* di latar belakang.
@@ -588,10 +489,7 @@ Pengujian ketangguhan sistem monitoring dilakukan dengan menyimulasikan lonjakan
 
 Pengujian skenario kegagalan (*negative testing*) dilakukan dengan menghentikan kontainer `node-exporter` secara sengaja.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image21.png}
-\end{center}
-
+![](images/image21.png)
 **Penjelasan Negative Testing dan Pemulihan (Image 21)**
 
 1. **Simulasi Kegagalan Target (`docker compose stop node-exporter`)** menyebabkan Prometheus gagal melakukan scrape pada port `9100`, sehingga nilai metrik `up{job="node-exporter"}` turun menjadi `0`.
@@ -600,16 +498,13 @@ Pengujian skenario kegagalan (*negative testing*) dilakukan dengan menghentikan 
 
 3. **Pemulihan Layanan (`docker compose start node-exporter`)** saat kontainer dinyalakan kembali, scraper Prometheus mendeteksi target pulih pada interval berikutnya (`up` kembali bernilai `1`), dan status alert secara otomatis dinonaktifkan (*resolved*).
 
-\pagebreak
+---
 
 ## **4.8 Integrasi Log Bab 6 ke Grafana dan Tampilan Dashboard Observability**
 
 Penyatuan pilar logging Bab 6 dan monitoring Bab 7 diwujudkan melalui eksekusi skrip `scripts/connect-bab6.sh`.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image22.png}
-\end{center}
-
+![](images/image22.png)
 **Penjelasan Integrasi Silang Telemetri (Image 22)**
 
 1. **Penyambungan Jaringan (`docker network connect`)** menghubungkan kontainer basis data `postgres-db` milik Bab 6 ke jaringan privat `bab7-monitoring-net` dengan alias `postgres-db`.
@@ -620,10 +515,7 @@ Penyatuan pilar logging Bab 6 dan monitoring Bab 7 diwujudkan melalui eksekusi s
 
 Seluruh metrik dan visualisasi dikonsolidasikan ke dalam *dashboard* Grafana **Bab 7 — Resource Monitoring**.
 
-\begin{center}
-\includegraphics[width=0.75\linewidth]{images/image23.png}
-\end{center}
-
+![](images/image23.png)
 **Penjelasan Panel Dashboard Terprovisi (Image 23)**
 
 1. **Panel 1: Jumlah Target Up (Stat Panel)** menampilkan angka hijau `3` yang mengindikasikan seluruh target scraper berstatus sehat.
@@ -636,7 +528,7 @@ Seluruh metrik dan visualisasi dikonsolidasikan ke dalam *dashboard* Grafana **B
 
 5. **Panel 5: Top 5 Memori Container (Timeseries Panel)** memonitor alokasi memori *working set* kontainer untuk mendeteksi indikasi *memory leak*.
 
-\pagebreak
+---
 
 ## **4.9 Evaluasi dan Latihan Mandiri**
 
@@ -672,7 +564,24 @@ ORDER BY minute_bucket DESC;
 ```
 Fungsi `date_trunc('minute', time)` membulatkan stempel waktu ke menit terdekat, klausa `WHERE` membatasi rentang jendela data tepat pada 10 menit terakhir menggunakan indeks `idx_fluentbit_time`, dan `GROUP BY` menghitung agregasi total kejadian per menit.
 
-\pagebreak
+---
+
+**6. Bagaimana best practice untuk backup database di production?**  
+Berdasarkan pengalaman dan pemahaman analisis saya, *best practice* untuk melakukan *backup* basis data di lingkungan produksi (*production*) sangat bergantung pada arsitektur sistem dan topologi basis data yang diterapkan.
+
+1. **Arsitektur Replikasi Basis Data (*Primary - Read Replica*)**  
+Jika sistem menggunakan arsitektur replikasi (*master-replica* atau *primary-standby*), *best practice* yang saya terapkan adalah melakukan ekstraksi *backup* langsung dari node *read replica* (standby), bukan dari *master/primary*. Hal ini krusial untuk mencegah terjadinya beban I/O disk tinggi dan potensi *table locking* di server utama, sehingga transaksi penulisan (*write*) aplikasi produksi yang sedang melayani pengguna tidak akan terganggu atau macet.
+
+2. **Pemanfaatan Fitur Write-Ahead Logging (WAL) dan Point-In-Time Recovery (PITR)**  
+Secara internal, basis data relasional seperti PostgreSQL sebenarnya memiliki mekanisme konsistensi snapshot (misalnya opsi `serializable-deferrable` pada `pg_dump`). Namun, hanya mengandalkan *backup* berkala terjadwal (seperti harian) sangat berisiko kehilangan data transaksi di antara rentang waktu pencadangan tersebut. Oleh karena itu, *best practice* wajibnya adalah mengaktifkan fitur Write-Ahead Logging (WAL) dengan level `replica` dan mengaktifkan mode arsip (`archive_mode = on`). Pola kerjanya adalah mengambil *base backup* (snapshot fisik penuh) secara berkala, lalu setiap segmen berkas WAL dialirkan secara kontinu ke media penyimpanan terpisah (seperti Object Storage Amazon S3 atau Google Cloud Storage). Dengan kombinasi *base backup* dan arsip WAL ini, kita memperoleh kapabilitas *Point-In-Time Recovery* (PITR) sehingga basis data dapat dipulihkan secara presisi ke detik spesifik sesaat sebelum insiden terjadi (*near-zero RPO*).
+
+3. **Arsitektur Terdistribusi dan Sharding (*Sharded Database*)**  
+Jika basis data telah berskala masif dan di-*sharding* (data terfragmentasi horizontal ke banyak node server), proses *backup* menjadi jauh lebih kompleks karena kita harus menjamin konsistensi data lintas *shard*. *Best practice*-nya adalah menerapkan mekanisme *consistent global snapshot* terkoordinasi melalui simpul koordinator (*metadata router*), atau membekukan sejenak transaksi tulis global saat inisialisasi checkpoint *backup*. Selain itu, sinkronisasi log perubahan berbasis penanda waktu logis (*logical timestamp* atau *two-phase commit logs*) wajib dijaga agar proses *restore* tidak memicu inkonsistensi referensial antar-shard (misalnya pencatatan transaksi transfer dana yang tidak seimbang antar-shard).
+
+4. **Otomatisasi, Manajemen Kredensial, dan Disaster Recovery Drill**  
+Secara operasional, seluruh pipeline *backup* wajib diotomatisasi menggunakan kakas teruji (seperti *pgBackRest* atau *Barman*), kredensial dan kunci enkripsi dikelola aman melalui *Secrets Manager* atau *GitHub Actions Secrets* (tidak boleh di-*hardcode*), menerapkan aturan cadangan 3-2-1 (3 salinan, 2 media berbeda, 1 salinan tersimpan *off-site*), serta secara berkala melaksanakan simulasi pemulihan data (*restore drill*) untuk memvalidasi bahwa cadangan data benar-benar dapat dipulihkan ketika bencana nyata terjadi.
+
+---
 
 ### **B. Evaluasi Praktikum Bab 7 (Resource Monitoring)**
 
@@ -697,30 +606,23 @@ Metode terbaik yang saya terapkan dalam alur kerja DevSecOps adalah mengorelasik
 
 3. Dengan pendekatan ini, kita dapat langsung membaca baris log kesalahan atau jejak eksekusi yang terjadi tepat saat metrik CPU atau memori mulai melonjak, menghubungkan indikasi masalah kuantitatif dengan bukti tekstual kualitatif secara cepat.
 
-\pagebreak
+---
 
 ## **4.10 Verifikasi dan Skenario Pengujian**
 
 ### **A. Checklist Verifikasi Bab 6 (Centralized Logging)**
-\begin{itemize}
-\item[\boxtimes] Fluent Bit menerima log dari minimal tiga kontainer (\texttt{generator-auth}, \texttt{generator-api}, \texttt{generator-worker}).
-\item[\boxtimes] Tabel \texttt{logs.fluentbit} berisi data dengan kolom \texttt{tag}, \texttt{time}, dan \texttt{data} JSONB yang terindeks GIN.
-\item[\boxtimes] View \texttt{logs.recent\_logs} berhasil menampilkan daftar pratinjau log terbaru secara ringkas.
-\item[\boxtimes] Kueri agregasi distribusi per tag dan pencarian filter pesan \texttt{ERROR} berjalan dengan benar.
-\item[\boxtimes] Pengujian ketahanan buffer terbukti berhasil menahan log di disk saat PostgreSQL mati dan mengalirkannya kembali tanpa data hilang saat pulih.
-\end{itemize}
-
+- [x] Fluent Bit menerima log dari minimal tiga kontainer (`generator-auth`, `generator-api`, `generator-worker`).
+- [x] Tabel `logs.fluentbit` berisi data dengan kolom `tag`, `time`, dan `data` JSONB yang terindeks GIN.
+- [x] View `logs.recent_logs` berhasil menampilkan daftar pratinjau log terbaru secara ringkas.
+- [x] Kueri agregasi distribusi per tag dan pencarian filter pesan `ERROR` berjalan dengan benar.
+- [x] Pengujian ketahanan buffer terbukti berhasil menahan log di disk saat PostgreSQL mati dan mengalirkannya kembali tanpa data hilang saat pulih.
 ### **B. Checklist Verifikasi Bab 7 (Resource Monitoring)**
-\begin{itemize}
-\item[\boxtimes] Seluruh target scrape Prometheus (\texttt{prometheus}, \texttt{node-exporter}, \texttt{cadvisor}) berstatus \texttt{UP}.
-\item[\boxtimes] Grafana berhasil menambahkan Prometheus sebagai \textit{datasource} default secara otomatis via \textit{provisioning}.
-\item[\boxtimes] Dashboard \texttt{bab-7-overview} menampilkan 5 panel metrik: Target Up, CPU Host, Memori Host, Top CPU, dan Top Memori.
-\item[\boxtimes] Grafana berhasil membaca \textit{datasource} PostgreSQL Bab 6 menggunakan akun \texttt{grafana\_reader} bermodus \textit{read-only}.
-\item[\boxtimes] Pengujian unit test \texttt{promtool} membuktikan logika \textit{recording rules} dan \textit{alerting rules} berjalan sukses.
-\item[\boxtimes] Pengujian beban prosesor membuktikan pemicuan alarm \texttt{ContainerHighCPU} dan \textit{negative test} membuktikan aktivasi alarm \texttt{TargetDown}.
-\end{itemize}
-
-\vspace{0.2cm}
+- [x] Seluruh target scrape Prometheus (`prometheus`, `node-exporter`, `cadvisor`) berstatus `UP`.
+- [x] Grafana berhasil menambahkan Prometheus sebagai *datasource* default secara otomatis via *provisioning*.
+- [x] Dashboard `bab-7-overview` menampilkan 5 panel metrik: Target Up, CPU Host, Memori Host, Top CPU, dan Top Memori.
+- [x] Grafana berhasil membaca *datasource* PostgreSQL Bab 6 menggunakan akun `grafana_reader` bermodus *read-only*.
+- [x] Pengujian unit test `promtool` membuktikan logika *recording rules* dan *alerting rules* berjalan sukses.
+- [x] Pengujian beban prosesor membuktikan pemicuan alarm `ContainerHighCPU` dan *negative test* membuktikan aktivasi alarm `TargetDown`.
 | Prinsip Troubleshooting Observability: Mulai dari status kontainer, periksa log internal collector, cek konektivitas jaringan internal, validasi izin berkas kredensial, dan periksa jendela evaluasi PromQL sebelum berasumsi sistem gagal. |
 | :--- |
 
@@ -730,19 +632,14 @@ Metode terbaik yang saya terapkan dalam alur kerja DevSecOps adalah mengorelasik
 | :--- | :--- | :--- | :--- |
 | Driver Docker gagal mengirim log ke Fluent Bit | Port Forward `24224` belum terbuka atau Fluent Bit belum siap saat startup | Periksa status kontainer melalui `docker compose ps` dan log Docker daemon | Tambahkan opsi `fluentd-async: "true"` dan pastikan port `24224` telah terpetakan ke `127.0.0.1`. |
 | Rekaman log di PostgreSQL tidak bertambah | Akun `fluentbit_user` tidak memiliki izin `INSERT` pada skema atau tabel | Periksa log Fluent Bit `docker compose logs fluent-bit` dan jalankan `\dp` di psql | Berikan hak akses `GRANT USAGE, CREATE ON SCHEMA logs` dan `GRANT INSERT ON TABLE logs.fluentbit`. |
-| Target Prometheus berstatus `DOWN` | Kesalahan penamaan DNS *service* pada `prometheus.yml` atau kontainer *exporter* crash | Periksa menu **Status $\rightarrow$ Targets** di Web UI Prometheus atau API `/api/v1/targets` | Samakan penamaan host target dengan nama *service* di `compose.yaml` pada jaringan internal `monitoring-net`. |
+| Target Prometheus berstatus `DOWN` | Kesalahan penamaan DNS *service* pada `prometheus.yml` atau kontainer *exporter* crash | Periksa menu **Status $→$ Targets** di Web UI Prometheus atau API `/api/v1/targets` | Samakan penamaan host target dengan nama *service* di `compose.yaml` pada jaringan internal `monitoring-net`. |
 | Kueri PromQL sukses tetapi vektor kosong | Label kueri tidak cocok atau jendela waktu agregasi `rate` lebih sempit dari scrape interval | Uji metrik dasar tanpa label filter di Grafana Explore atau Prometheus Graph | Gunakan jendela waktu evaluasi minimal 4 kali scrape interval (misalnya `[1m]` atau `[5m]`). |
 | Alert Prometheus tidak kunjung aktif (*firing*) | Nilai metrik belum melampaui ambang batas secara konsisten selama durasi parameter `for` | Pantau metrik `ALERTS` dan periksa tab **Alerts** pada antarmuka web Prometheus | Tunggu hingga durasi evaluasi terpenuhi secara stabil atau sesuaikan nilai ambang batas pada `alert-rules.yml`. |
 | Koneksi datasource PostgreSQL di Grafana gagal | Kontainer basis data belum tersambung ke jaringan monitoring Bab 7 | Jalankan `docker network inspect bab7-monitoring-net` dan uji koneksi port `5432` | Jalankan skrip `connect-bab6.sh` untuk menghubungkan kontainer ke network bersama dengan alias `postgres-db`. |
 
-\pagebreak
+---
 
-\begin{center}
-\textbf{\Large BAB V} \\[2pt]
-\textbf{\Large KESIMPULAN}
-\end{center}
-\vspace{0.2cm}
-
+# BAB V — KESIMPULAN
 Berdasarkan seluruh rangkaian tahapan perancangan, implementasi, pengujian beban, dan analisis yang telah saya lakukan pada Praktikum Bab 6 dan Bab 7, dapat disimpulkan beberapa poin utama sebagai berikut.
 
 1. **Urgensi Observability pada Lingkungan Ephemeral** membuktikan bahwa aplikasi berbasis kontainer menuntut pemisahan mutlak antara siklus komputasi dan penyimpanan telemetri. Pengaliran log ke Fluent Bit dan penarikan metrik ke Prometheus berhasil mencegah hilangnya riwayat insiden saat kontainer dihancurkan atau dibuat ulang.
@@ -757,8 +654,331 @@ Berdasarkan seluruh rangkaian tahapan perancangan, implementasi, pengujian beban
 
 6. **Penerapan Prinsip DevSecOps** terwujud nyata melalui pembatasan port pada alamat *loopback* `127.0.0.1`, isolasi jaringan internal antarlayanan, pemisahan kredensial menggunakan berkas lingkungan yang diabaikan Git, serta penerapan hak akses berbasis *least privilege* pada akun pembaca basis data.
 
-\vspace{0.8cm}
+---
 
-\begin{center}
-\small \textit{\textbf{Catatan \& Pernyataan Penggunaan AI:}\\Dokumen laporan ini disusun dengan bantuan AI yang digunakan secara terbatas untuk merapikan tata bahasa laporan serta men-generate catatan materi kuliah (saat Pak Ferry menjelaskan di kelas/lab) menjadi diagram visual peta konsep (mind map). Seluruh jawaban pada bagian Evaluasi dan Latihan Mandiri, analisis teknis, serta pengujian praktikum merupakan hasil pengerjaan, pemahaman mandiri, dan analisis saya secara langsung.}
-\end{center}
+# LAMPIRAN — FILE KONFIGURASI DAN OTOMATISASI PIPELINE
+Bagian lampiran ini menyajikan dokumentasi lengkap seluruh berkas konfigurasi, skrip inisialisasi basis data, aturan metrik, serta skrip otomatisasi pengujian yang digunakan dalam Praktikum Bab 6 dan Bab 7. Setiap berkas disajikan dalam tangkapan layar terminal dengan penomoran baris kode (*line numbering* menggunakan utilitas `cat -n`), disertai penjelasan mendalam baris-demi-baris (*line-by-line breakdown*) guna menjamin transparansi arsitektural dan kemudahan audit teknis.
+
+## **A. Berkas Konfigurasi dan Otomatisasi Pipeline Bab 6 (Centralized Logging)**
+
+### **Lampiran 1: compose.yaml (Orkestrasi Multi-Container Logging Stack)**
+
+Berkas `compose.yaml` mendefinisikan seluruh infrastruktur layanan Bab 6, mencakup basis data PostgreSQL, engine Fluent Bit, serta tiga kontainer generator log sintetis yang terhubung ke jaringan bridge privat.
+
+![](images/lampiran_img1a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–5** mendefinisikan deklarasi blok `services` dan layanan `postgres-db` berbasis citra resmi `postgres:16-alpine` dengan kebijakan `restart: unless-stopped` agar kontainer pulih otomatis saat terjadi gangguan.
+
+2. **Line 6–12** menginjeksikan variabel lingkungan kredensial dari berkas `.env` (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `FLUENTBIT_DB_USER`, `FLUENTBIT_DB_PASSWORD`) guna menghindari *hardcoded credentials*.
+
+3. **Line 13–16** memetakan *named volume* persisten `pg-data` ke `/var/lib/postgresql/data` serta melakukan *bind mount* direktori `init/` ke `/docker-entrypoint-initdb.d:ro` dengan status *read-only* agar skrip SQL inisialisasi otomatis dieksekusi saat pembuatan basis data pertama kali.
+
+4. **Line 17–25** mengonfigurasi mekanisme *healthcheck* PostgreSQL menggunakan utilitas `pg_isready -U labadmin -d labdb` dengan interval pengujian 5 detik, batas timeout 3 detik, dan toleransi 5 kali percobaan gagal sebelum dinyatakan tidak sehat.
+
+5. **Line 26–36** mendefinisikan layanan `fluent-bit` berbasis citra resmi `fluent/fluent-bit:3.0`, menghubungkannya ke jaringan `logging-net`, serta menetapkan ketergantungan status sehat pada basis data (`depends_on: postgres-db: condition: service_healthy`).
+
+6. **Line 37–44** memetakan *named volume* `flb-storage` ke direktori internal `/var/log/flb-storage` untuk menyimpan *disk buffer*, serta melakukan *bind mount* berkas konfigurasi `./fluent-bit/fluent-bit.conf` secara *read-only*.
+
+7. **Line 45–54** memetakan port Forward `24224` dan port monitoring HTTP `2020` secara eksklusif ke antarmuka *loopback* `127.0.0.1` pada host, serta menerapkan opsi keamanan `security_opt: ["no-new-privileges:true"]` guna mencegah proses di dalam kontainer meningkatkan hak akses (*privilege escalation*).
+
+---
+
+![](images/lampiran_img1b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 61–75** mendefinisikan kontainer generator log pertama (`generator-auth`) menggunakan citra `alpine:3.20` yang menjalankan skrip perulangan pengiriman 20 log otentikasi terstruktur berformat JSON ke `stdout`.
+
+2. **Line 76–85** mengonfigurasi Docker *logging driver* ke mode `fluentd` dengan alamat target host `127.0.0.1:24224`, opsi `fluentd-async: "true"` agar proses aplikasi bersifat *non-blocking* jika Fluent Bit lambat, serta menyematkan format label dinamis `tag: "docker.generator-auth"`.
+
+3. **Line 86–95** mendefinisikan layanan generator kedua (`generator-api`) dengan konfigurasi parameter logging dan driver yang identik, menghasilkan log aktivitas API internal dengan tag `docker.generator-api`.
+
+4. **Line 96–105** mendefinisikan layanan generator ketiga (`generator-worker`) yang mensimulasikan pemrosesan antrean *background job* dengan tag `docker.generator-worker`.
+
+5. **Line 106–115** mendeklarasikan jaringan terisolasi `logging-net` dengan driver `bridge`, serta mendeklarasikan dua *named volume* persisten berumur panjang: `pg-data` untuk basis data relasional dan `flb-storage` untuk antrean buffer fisik Fluent Bit.
+
+---
+
+### **Lampiran 2: init/01-init-logging.sh (Skrip Inisialisasi Basis Data dan DDL Schema)**
+
+Skrip shell ini dieksekusi secara otomatis oleh mekanisme *entrypoint* citra PostgreSQL saat kontainer pertama kali diinisialisasi untuk menyusun tabel log, indeks, hak akses, dan view analitik.
+
+![](images/lampiran_img2a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–5** mendefinisikan shebang interpreter `#!/usr/bin/env bash` dan mengaktifkan mode proteksi ketat `set -euo pipefail` agar skrip langsung berhenti apabila terjadi kesalahan variabel kosong atau kegagalan perintah.
+
+2. **Line 6–18** memverifikasi keberadaan variabel lingkungan kredensial (`POSTGRES_DB`, `POSTGRES_USER`, `FLUENTBIT_DB_USER`, `FLUENTBIT_DB_PASSWORD`) yang diinjeksikan dari Docker Compose sebelum transaksi DDL dimulai.
+
+3. **Line 19–30** membuka sesi transaksi SQL menggunakan `psql -v ON_ERROR_STOP=1` dan mengeksekusi DDL `CREATE ROLE fluentbit_user LOGIN PASSWORD '...'` guna membentuk akun pengguna khusus aplikasi logging terpisah dari akun superuser `labadmin`.
+
+4. **Line 31–38** membentuk skema terisolasi `CREATE SCHEMA IF NOT EXISTS logs AUTHORIZATION labadmin` untuk memisahkan domain tabel telemetri dari skema publik sistem.
+
+---
+
+![](images/lampiran_img2b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 39–50** mendefinisikan struktur tabel fisik `CREATE TABLE logs.fluentbit` yang terdiri dari kolom `id BIGSERIAL PRIMARY KEY`, `time TIMESTAMPTZ NOT NULL`, `tag TEXT NOT NULL`, dan kolom muatan utama `data JSONB NOT NULL`.
+
+2. **Line 51–58** membangun indeks performa tinggi: indeks B-Tree pada kolom waktu (`idx_fluentbit_time`) untuk mempercepat kueri berbasis rentang waktu, serta indeks inversi tergeneralisasi GIN pada kolom JSONB (`idx_fluentbit_gin`) guna mengoptimalkan pencarian atribut bersarang (*key-value*).
+
+3. **Line 59–64** menyetel jalur skema default `ALTER ROLE fluentbit_user SET search_path TO logs, public` dan memberikan hak manipulasi data secara selektif `GRANT USAGE ON SCHEMA logs` serta `GRANT INSERT, SELECT ON TABLE logs.fluentbit` sesuai prinsip *least privilege*.
+
+4. **Line 65–71** menyusun tampilan analitik `CREATE OR REPLACE VIEW logs.recent_logs` yang mengekstrak 100 rekaman log terbaru dengan memformat stempel waktu, memotong teks pesan maksimal 200 karakter, dan menyajikan ringkasan severity.
+
+---
+
+### **Lampiran 3: fluent-bit/fluent-bit.conf (Konfigurasi Engine Pipeline Fluent Bit)**
+
+Berkas ini mengontrol seluruh alur penanganan telemetri Fluent Bit mulai dari penerimaan data Forward, buffering di disk, hingga pengiriman ke PostgreSQL.
+
+![](images/lampiran_img3.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–9** mengatur blok `[SERVICE]` dengan frekuensi pengosongan buffer `Flush 1` detik, level pencatatan kejadian `Log_Level info`, serta mengaktifkan antarmuka HTTP internal pada port `2020` (`HTTP_Server On`, `HTTP_Listen 0.0.0.0`, `HTTP_Port 2020`) untuk mengekspos metrik telemetri.
+
+2. **Line 10–15** mengaktifkan mekanisme proteksi antrean fisik di media penyimpanan: direktori antrean `storage.path /var/log/flb-storage`, sinkronisasi berkas `storage.sync normal`, batas memori penampungan backlog `storage.backlog.mem_limit 5M`, serta batas metrik penyimpanan.
+
+3. **Line 16–22** mengatur blok `[INPUT]` berbasis plugin `forward` yang mendengarkan pada alamat `0.0.0.0` port `24224`, alokasi buffer memori maksimal `Mem_Buf_Limit 10M`, serta direktif krusial `storage.type filesystem` yang mewajibkan seluruh log yang diterima langsung dicadangkan ke disk sebelum diproses lebih lanjut.
+
+4. **Line 23–30** mengatur blok `[OUTPUT]` berbasis plugin `pgsql` yang menyalurkan aliran log ke host `postgres-db` port `5432`, basis data `logging_db`, tabel `logs.fluentbit`, otentikasi akun `fluentbit_user`, serta membatasi total buffer antrean disk maksimal `storage.total_limit_size 256M`.
+
+5. **Line 31–34** mengatur blok `[OUTPUT]` kedua dengan plugin `stdout` dan pencocokan pola `Match *` untuk menduplikasi aliran rekaman ke konsol kontainer guna mempermudah inspeksi visual cepat.
+
+---
+
+### **Lampiran 4: queries/analysis.sql (Skrip Kueri Analisis SQL JSONB)**
+
+Berkas kueri SQL ini digunakan untuk mengaudit integritas, kuantitas, dan keteruraian data log yang tersimpan di PostgreSQL.
+
+![](images/lampiran_img4.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–4** menonaktifkan pembagian halaman terminal psql `\pset pager off` dan menyalakan penghitung durasi eksekusi `\timing on`.
+
+2. **Line 5–12** menjalankan kueri agregasi total record `SELECT count(*) AS total_logs FROM logs.fluentbit;` untuk mengonfirmasi bahwa seluruh 60 rekaman log berhasil tersimpan.
+
+3. **Line 13–24** menjalankan kueri pengelompokan `SELECT tag, count(*) AS count_per_tag ... GROUP BY tag` untuk memvalidasi bahwa distribusi beban log terbagi rata secara sempurna (masing-masing 20 log) dari generator `auth`, `api`, dan `worker`.
+
+4. **Line 25–38** mengeksekusi ekstraksi atribut bersarang dari kolom `data JSONB` menggunakan operator PostgreSQL `data ->> 'severity'`, `data ->> 'container_name'`, dan `data ->> 'message'`, membuktikan bahwa format JSON terurai secara fungsional.
+
+5. **Line 39–50** mengeksekusi kueri penarikan data dari view `SELECT * FROM logs.recent_logs LIMIT 10;` untuk memverifikasi konsistensi visual stempel waktu dan teks pesan log.
+
+---
+
+### **Lampiran 5: scripts/generate-logs.sh (Skrip Otomatisasi Pengiriman Log Sintetis)**
+
+Skrip otomatisasi bash ini bertugas memverifikasi kesiapan engine telemetri dan menjalankan seluruh kontainer penghasil log.
+
+![](images/lampiran_img5.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–5** mendefinisikan shebang shell, pengaktifan flag ketat `-euo pipefail`, dan inisialisasi keluaran status ke terminal host.
+
+2. **Line 6–12** melakukan uji ketersediaan koneksi ke API kesehatan Fluent Bit `curl -fsS http://127.0.0.1:2020/api/v1/health` dengan flag `-fsS` (fail silently on server error, show error on failure), memastikan pipeline siap menerima aliran data.
+
+3. **Line 13–22** mengeksekusi perintah `docker compose up -d --force-recreate generator-auth generator-api generator-worker` untuk memicu pembuatan ulang kontainer generator secara deterministik dari awal.
+
+4. **Line 23–31** menjalankan perulangan pemantauan (*polling loop*) hingga ketiga kontainer generator selesai mengirimkan 20 baris log masing-masing dan bertransisi ke status `exited (0)`.
+
+---
+
+### **Lampiran 6: scripts/test-buffering.sh (Skrip Uji Ketahanan Antrean Buffer Fluent Bit)**
+
+Skrip ini membuktikan keandalan antrean disk buffer Fluent Bit saat backend basis data mengalami *outage* mendadak.
+
+![](images/lampiran_img6a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–10** mencatat baseline jumlah log awal yang tersimpan di PostgreSQL (berjumlah 60 rekaman log) sebelum simulasi gangguan dimulai.
+
+2. **Line 11–18** mematikan kontainer basis data secara paksa menggunakan perintah `docker compose stop postgres-db` untuk mensimulasikan kegagalan infrastruktur penyimpanan.
+
+3. **Line 19–28** memicu eksekusi pengiriman 60 baris log baru dari generator saat PostgreSQL dalam kondisi mati total, menguji kemampuan Fluent Bit dalam menampung *backpressure*.
+
+4. **Line 29–33** memeriksa status antrean berkas buffer fisik pada direktori `/var/log/flb-storage` di dalam kontainer Fluent Bit, membuktikan data tertahan di disk dan tidak dibuang.
+
+---
+
+![](images/lampiran_img6b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 34–48** menyalakan kembali layanan basis data menggunakan `docker compose start postgres-db`, menunggu hingga kondisi *healthcheck* pulih, dan mengamati log Fluent Bit saat melakukan koneksi ulang dan *flushing*.
+
+2. **Line 49–58** memberikan jeda waktu stabilisasi selama 5 detik agar seluruh antrean di disk berhasil disuntikkan kembali ke dalam tabel basis data.
+
+3. **Line 59–65** mengeksekusi kueri verifikasi akhir `SELECT count(*) FROM logs.fluentbit;`, mengonfirmasi bahwa jumlah baris log meningkat tepat menjadi 120 tanpa ada satu pun log yang hilang (*zero log loss*).
+
+---
+
+## **B. Berkas Konfigurasi dan Otomatisasi Pipeline Bab 7 (Resource Monitoring)**
+
+### **Lampiran 7: compose.yaml (Orkestrasi Multi-Container Monitoring Stack)**
+
+Berkas orkestrasi ini mengelola seluruh ekosistem monitoring yang mencakup server Prometheus, Node Exporter, cAdvisor, Grafana, serta profil generator beban.
+
+![](images/lampiran_img7a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–5** mendefinisikan blok layanan `services` dan kontainer `prometheus` menggunakan citra stabil `prom/prometheus:v2.54.1`.
+
+2. **Line 6–15** menetapkan argumen perintah Prometheus: lokasi berkas konfigurasi `--config.file=/etc/prometheus/prometheus.yml`, direktori TSDB `--storage.tsdb.path=/prometheus`, batas waktu retensi metrik lokal `--storage.tsdb.retention.time=7d`, serta pemetaan port `9090:9090` ke `127.0.0.1`.
+
+3. **Line 16–25** memetakan *named volume* `prometheus-data` ke `/prometheus` dan meletakkan aturan metrik secara *read-only* melalui *bind mount* `./prometheus/rules:/etc/prometheus/rules:ro` serta `./prometheus/tests:/etc/prometheus/tests:ro`.
+
+4. **Line 26–40** mendefinisikan kontainer `node-exporter` berbasis citra `prom/node-exporter:v1.12.1` dengan *bind mount* sistem berkas virtual host Linux `/proc:/host/proc:ro` dan `/sys:/host/sys:ro`.
+
+5. **Line 41–50** mengonfigurasi parameter kernel Node Exporter: `--path.procfs=/host/proc`, `--path.sysfs=/host/sys`, serta pola pengabaian sistem berkas virtual (`--collector.filesystem.mount-points-exclude=...`) agar tidak mengotori metrik.
+
+---
+
+![](images/lampiran_img7b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 51–65** mendefinisikan layanan `cadvisor` menggunakan citra `ghcr.io/google/cadvisor:v0.60.5` dengan *bind mount* kontrol hirarki cgroup `/sys/fs/cgroup:/sys/fs/cgroup:ro` dan socket Docker `/var/run/docker.sock:ro` guna mengekstrak konsumsi sumber daya per kontainer secara real-time.
+
+2. **Line 66–80** mendefinisikan layanan `grafana` berbasis citra `grafana/grafana:11.2.0`, memetakan port web `3000:3000` ke `127.0.0.1`, menginjeksikan kata sandi admin via `GF_SECURITY_ADMIN_PASSWORD`, serta memetakan berkas *provisioning* datasource dan dashboard.
+
+3. **Line 81–90** mendefinisikan profil eksperimen `load-generator` menggunakan citra `alpine:3.20` dengan pembatasan cgroup prosesor `cpus: "0.50"` dan perintah komputasi intensif (*infinite loop*) untuk memicu lonjakan konsumsi CPU.
+
+4. **Line 91–95** mendeklarasikan jaringan privat `monitoring-net` dengan driver `bridge`, serta *named volumes* `prometheus-data` dan `grafana-data`.
+
+---
+
+### **Lampiran 8: prometheus/prometheus.yml (Konfigurasi Scraper Prometheus)**
+
+Berkas konfigurasi utama server Prometheus yang mengatur parameter penarikan metrik secara periodik dari target exporter.
+
+![](images/lampiran_img8.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–6** mendefinisikan blok `global` yang menetapkan interval scrape berkala `scrape_interval: 15s`, batas waktu respon maksimal target `scrape_timeout: 10s`, serta interval kalkulasi aturan PromQL `evaluation_interval: 15s`.
+
+2. **Line 7–10** mendefinisikan blok `rule_files` yang memuat berkas aturan rekaman `rules/recording-rules.yml` dan aturan peringatan `rules/alert-rules.yml`.
+
+3. **Line 11–15** mengatur target job pertama `job_name: 'prometheus'` yang menarik metrik kesehatan internal server Prometheus pada endpoint `localhost:9090`.
+
+4. **Line 16–21** mengatur target job kedua `job_name: 'node-exporter'` yang menarik telemetri sistem host fisik dari endpoint internal `node-exporter:9100`.
+
+5. **Line 22–27** mengatur target job ketiga `job_name: 'cadvisor'` yang menarik telemetri sumber daya cgroup seluruh kontainer Docker dari endpoint internal `cadvisor:8080`.
+
+---
+
+### **Lampiran 9: prometheus/rules/recording-rules.yml (Recording Rules PromQL)**
+
+Berkas aturan rekaman metrik untuk mengoptimalkan kinerja kueri visualisasi dashboard Grafana melalui pra-agregasi di latar belakang.
+
+![](images/lampiran_img9.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–5** mendefinisikan grup aturan dengan nama `recording_rules`.
+
+2. **Line 6–16** mendefinisikan aturan rekaman `instance:node_cpu_utilisation:ratio_rate5m` yang menghitung rasio utilisasi prosesor host Linux dalam jendela waktu 5 menit melalui ekspresi PromQL `1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))`.
+
+3. **Line 17–28** mendefinisikan aturan rekaman `instance:node_memory_utilisation:ratio` yang menghitung persentase memori RAM terpakai terhadap kapasitas total host melalui rumus `1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)`.
+
+4. **Line 29–39** mendefinisikan aturan rekaman `container:cpu_usage_cores:rate1m` yang menghitung konsumsi core CPU aktual dari tiap-tiap kontainer Docker melalui rumus laju `sum by (name) (rate(container_cpu_usage_seconds_total{name!=""}[1m]))`.
+
+---
+
+### **Lampiran 10: prometheus/rules/alert-rules.yml (Alerting Rules PromQL)**
+
+Berkas aturan peringatan otomatis yang mendeteksi anomali operasional infrastruktur dan beban kerja kontainer secara real-time.
+
+![](images/lampiran_img10.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–5** mendefinisikan grup aturan alarm dengan nama `alert_rules`.
+
+2. **Line 6–21** mendefinisikan alert `TargetDown` yang aktif (*firing*) jika target exporter gagal dihubungi (`up == 0`) bertahan stabil selama 1 menit (`for: 1m`), dengan label keparahan `severity: critical` serta anotasi deskripsi target yang mati.
+
+3. **Line 22–37** mendefinisikan alert `NodeHighCPU` yang memantau utilisasi prosesor host melebihi ambang batas 85% (`instance:node_cpu_utilisation:ratio_rate5m > 0.85`) selama lebih dari 5 menit dengan tingkat keparahan `warning`.
+
+4. **Line 38–53** mendefinisikan alert `ContainerHighCPU` yang mendeteksi konsumsi prosesor kontainer melampaui 0.40 core (`container:cpu_usage_cores:rate1m > 0.40`) bertahan stabil selama 1 menit dengan tingkat keparahan `warning`, dirancang khusus untuk memverifikasi pemicuan alarm pada pengujian beban.
+
+---
+
+### **Lampiran 11: prometheus/tests/rules.test.yml (Skenario Unit Testing Promtool)**
+
+Berkas pengujian deterministik berbasis utilitas `promtool` untuk memvalidasi kebenaran logika aturan alarm tanpa memerlukan lingkungan operasional aktif.
+
+![](images/lampiran_img11.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–4** mendaftarkan berkas aturan target yang akan diuji `rule_files: [../rules/alert-rules.yml]` serta interval evaluasi pengujian virtual sebesar `1m`.
+
+2. **Line 5–14** mendefinisikan deret waktu tiruan (*mock series*) untuk metrik `up{job="node-exporter"}` dengan rangkaian nilai kegagalan `0 0 0 0` selama rentang menit 0m hingga 3m.
+
+3. **Line 15–23** mendefinisikan blok asersi `alert_rule_test` yang memastikan bahwa pada evaluasi menit ke-1 (`eval_time: 1m`), alert `TargetDown` wajib berada dalam kondisi aktif (*firing*) dengan pasangan label dan anotasi yang valid.
+
+---
+
+### **Lampiran 12: grafana/provisioning/datasources/datasources.yml (Provisioning Datasources)**
+
+Berkas konfigurasi otomatis sumber data Grafana (*Datasource-as-Code*) untuk Prometheus dan basis data PostgreSQL Bab 6.
+
+![](images/lampiran_img12.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown)**
+
+1. **Line 1–4** mendefinisikan versi skema provisioning otomatis Grafana `apiVersion: 1`.
+
+2. **Line 5–18** mendefinisikan datasource utama `prometheus-bab7` dengan tipe `prometheus`, URL internal Docker `http://prometheus:9090`, metode akses HTTP POST, status sebagai sumber data default (`isDefault: true`), serta versi Prometheus 2.54+.
+
+3. **Line 19–34** mendefinisikan datasource sekunder `postgres-logs-bab6` dengan tipe `postgres`, alamat host internal `postgres-db:5432`, nama basis data `logging_db`, nama pengguna aplikasi `grafana_reader`, serta penonaktifan enkripsi TLS internal `sslmode: disable`.
+
+---
+
+### **Lampiran 13: scripts/verify-stack.sh (Skrip Otomatisasi Verifikasi Monitoring Stack)**
+
+Skrip shell ini bertugas melakukan pengujian kesehatan menyeluruh terhadap seluruh komponen monitoring stack dan mengeksekusi kueri PromQL via API.
+
+![](images/lampiran_img13a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–8** mendefinisikan shebang shell, pengaktifan flag ketat `-euo pipefail`, dan inisialisasi URL endpoint API Prometheus lokal `http://127.0.0.1:9090`.
+
+2. **Line 9–20** memverifikasi ketersediaan antarmuka HTTP Prometheus melalui endpoint `/api/v1/status/buildinfo` serta memeriksa kesiapan respon dari target exporter.
+
+3. **Line 21–32** mengeksekusi kueri PromQL dasar `up` melalui endpoint `/api/v1/query`, memvalidasi bahwa seluruh target bernilai `1` dan tidak ada koneksi scraper yang terputus.
+
+---
+
+![](images/lampiran_img13b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 33–48** mengeksekusi kueri aturan rekaman `instance:node_cpu_utilisation:ratio_rate5m` melalui API Prometheus dan memverifikasi bahwa vektor hasil tidak berstatus kosong (*non-empty vector*).
+
+2. **Line 49–58** mengeksekusi kueri konsumsi memori cgroup kontainer `container_memory_working_set_bytes{name!=""}` dan menampilkan 3 kontainer teratas dengan konsumsi memori terbesar.
+
+3. **Line 59–63** mencetak laporan status sukses menyeluruh bahwa seluruh komponen monitoring stack beroperasi sesuai dengan spesifikasi teknis praktikum.
+
+---
+
+### **Lampiran 14: scripts/connect-bab6.sh (Skrip Integrasi Cross-Network Basis Data Bab 6)**
+
+Skrip otomatisasi integrasi telemetri terpadu yang menghubungkan Grafana Bab 7 ke kontainer basis data PostgreSQL Bab 6.
+
+![](images/lampiran_img14a.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 1)**
+
+1. **Line 1–10** memverifikasi keberadaan kontainer basis data `postgres-db` milik Bab 6 serta jaringan bridge `bab7-monitoring-net`.
+
+2. **Line 11–25** mengeksekusi perintah Docker `docker network connect --alias postgres-db bab7-monitoring-net postgres-db` untuk menyambungkan kontainer basis data ke jaringan monitoring Bab 7 dengan alias hostname privat `postgres-db`.
+
+3. **Line 26–48** mengeksekusi skrip SQL interaktif via `docker exec -i postgres-db psql` untuk membentuk *role* basis data baru `grafana_reader` dengan kata sandi terenkripsi aman, terpisah dari akun superuser maupun akun logging.
+
+---
+
+![](images/lampiran_img14b.png)
+**Penjelasan Baris Kode (Line-by-Line Breakdown - Bagian 2)**
+
+1. **Line 49–70** menerapkan prinsip keamanan *least privilege* dengan memberikan hak akses baca secara ketat: `GRANT USAGE ON SCHEMA logs TO grafana_reader` dan `GRANT SELECT ON ALL TABLES IN SCHEMA logs TO grafana_reader`, menutup hak penulisan maupun modifikasi data log.
+
+2. **Line 71–85** menguji konektivitas TCP dari dalam kontainer Grafana ke host `postgres-db` pada port `5432` menggunakan utilitas socket jaringan internal.
+
+3. **Line 86–95** melakukan validasi status kesehatan koneksi datasource Grafana melalui panggilan API internal `/api/datasources/uid/postgres-logs-bab6/health`, memverifikasi kembalian respon sukses `{"status":"OK","message":"Database Connection OK"}`.
+
+---
+
+***Catatan & Pernyataan Penggunaan AI:**\\Dokumen laporan ini disusun dengan bantuan AI yang digunakan secara terbatas untuk merapikan tata bahasa laporan serta men-generate catatan materi kuliah (saat Pak Ferry menjelaskan di kelas/lab) menjadi diagram visual peta konsep (mind map). Seluruh jawaban pada bagian Evaluasi dan Latihan Mandiri, analisis teknis, serta pengujian praktikum merupakan hasil pengerjaan, pemahaman mandiri, dan analisis saya secara langsung.*
