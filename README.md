@@ -13,7 +13,7 @@
 devsecops-pens/
 ├── README.md
 ├── TUGAS_VIDEO_BAB_6-7-pmb.md              # Link video demo Bab 6-7 PMB (PAKET D)
-├── 9_axon_dashboard/                       # Submodule project AXON Dashboard (Bab 9)
+├── 9_axon_dashboard/                       # Submodule project AXON Dashboard
 ├── bab1/                                   # Bab 1: Fondasi Teoretis dan Kerangka Kerja DevSecOps
 │   ├── 3126640060_..._FONDASI TEORETIS DAN KERANGKA KERJA.pdf
 │   ├── 3126640060_..._FONDASI TEORETIS DAN KERANGKA KERJA.md
@@ -74,4 +74,4 @@ devsecops-pens/
 | **Tugas Video (Paket D)** | Video Demo Bab 6-7 PMB | [`TUGAS_VIDEO_BAB_6-7-pmb.md`](TUGAS_VIDEO_BAB_6-7-pmb.md) | [YouTube Demo (PAKET D)](https://www.youtube.com/watch?v=iyFzuBdFfNo) |
 | **Bab 8 (HTML Walkthrough)** | Container Hardening, Trivy Security Gate, & Private Registry TLS | [`bab-8-html/`](bab-8-html/) | [PDF](bab-8-html/3126640060_MUHAMAD%20REZA%20MUKTASIB%20_%20LAPORAN%20PRAKTIKUM%20DEVSECOPS%20-%20BAB%208%20CONTAINER%20HARDENING%20DAN%20PRIVATE%20REGISTRY.pdf) · [MD](bab-8-html/3126640060_MUHAMAD%20REZA%20MUKTASIB%20_%20LAPORAN%20PRAKTIKUM%20DEVSECOPS%20-%20BAB%208%20CONTAINER%20HARDENING%20DAN%20PRIVATE%20REGISTRY.md) |
 | **Bab 8-9** | Container Hardening, Trivy, Private Registry & IAM OIDC Keycloak | [`bab8-9/`](bab8-9/) | [PDF](bab8-9/3126640060_MUHAMAD%20REZA%20MUKTASIB%20_%20LAPORAN%20PRAKTIKUM%20DEVSECOPS%20-%20CONTAINER%20HARDENING%20TRIVY%20PRIVATE%20REGISTRY%20DAN%20IAM%20OIDC%20KEYCLOAK.pdf) · [MD](bab8-9/3126640060_MUHAMAD%20REZA%20MUKTASIB%20_%20LAPORAN%20PRAKTIKUM%20DEVSECOPS%20-%20CONTAINER%20HARDENING%20TRIVY%20PRIVATE%20REGISTRY%20DAN%20IAM%20OIDC%20KEYCLOAK.md) |
-| **Project AXON (Bab 9)** | AXON Dashboard (Submodule — Invited Email) | [`9_axon_dashboard/`](9_axon_dashboard/) | [GitHub Repository (9_axon_dashboard)](https://github.com/Reza1290/9_axon_dashboard/tree/70a1a72338f5841da6026190b01bf9fb7b2583a1) |
+| **Project AXON** | AXON Dashboard (Submodule — Invited Email) | [`9_axon_dashboard/`](9_axon_dashboard/) | [GitHub Repository (9_axon_dashboard)](https://github.com/Reza1290/9_axon_dashboard/tree/70a1a72338f5841da6026190b01bf9fb7b2583a1) |
